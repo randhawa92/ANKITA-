@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ANKIFY — AI Mood Music</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background: #f5e6d3;
+            color: #29221d;
+            min-height: 100vh;
+        }
+
+        /* =====================================================
+           NAVBAR
+        ===================================================== */
+
+        nav {
+            height: 75px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 7%;
+
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            white-space: nowrap;
+        }
+
+        .logo span {
+            color: #a45b35;
+        }
+
+        .nav-right {
+            font-size: 14px;
+            color: #76685d;
+            white-space: nowrap;
+        }
+
+
+        /* =====================================================
+           ANKITA PHOTO GALLERY
+           FULL IMAGE / NO CROPPING / PERFECT ALIGNMENT
+        ===================================================== */
+
+        .ankita-gallery {
+            width: 90%;
+            max-width: 1150px;
+
+            margin: 32px auto 0;
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(5, minmax(0, 1fr));
+
+            gap: 16px;
+
+            align-items: start;
+        }
+
+        .ankita-photo {
+            position: relative;
+
+            width: 100%;
+
+            overflow: hidden;
+
+            border-radius: 20px;
+
+            background: #eadaca;
+
+            border: 1px solid rgba(120, 75, 45, 0.15);
+
+            box-shadow:
+                0 12px 30px rgba(70, 40, 20, 0.10);
+
+            display: block;
+
+            min-width: 0;
+        }
+
+        /* IMPORTANT:
+           No vertical transforms.
+           Every image stays aligned.
+        */
+
+        .ankita-photo:nth-child(1),
+        .ankita-photo:nth-child(2),
+        .ankita-photo:nth-child(3),
+        .ankita-photo:nth-child(4),
+        .ankita-photo:nth-child(5) {
+            transform: none;
+        }
+
+        .ankita-photo img {
+            display: block;
+
+            width: 100%;
+            height: auto;
+
+            max-width: 100%;
+
+            object-fit: contain;
+
+            border-radius: inherit;
+
+            transition:
+                transform 0.35s ease;
+        }
+
+        .ankita-photo:hover img {
+            transform: scale(1.025);
+        }
+
+        .ankita-photo::after {
+            content: "";
+
+            position: absolute;
+
+            inset: 0;
+
+            border-radius: inherit;
+
+            background:
+                linear-gradient(
+                    to bottom,
+                    rgba(0, 0, 0, 0),
+                    rgba(0, 0, 0, 0.08)
+                );
+
+            pointer-events: none;
+        }
+
+
+        /* =====================================================
+           HERO
+        ===================================================== */
+
+        .hero {
+            text-align: center;
+
+            padding:
+                65px 20px 35px;
+        }
+
+        .badge {
+            display: inline-block;
+
+            background: #ead2b7;
+
+            padding: 8px 16px;
+
+            border-radius: 30px;
+
+            font-size: 12px;
+
+            font-weight: bold;
+
+            color: #875034;
+
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-size: 55px;
+
+            line-height: 1.05;
+
+            margin-bottom: 18px;
+        }
+
+        .hero h1 span {
+            color: #a45b35;
+        }
+
+        .hero p {
+            max-width: 600px;
+
+            margin: auto;
+
+            color: #76685d;
+
+            line-height: 1.7;
+        }
+
+
+        /* =====================================================
+           MAIN CONTAINER
+        ===================================================== */
+
+        .container {
+            width: 90%;
+
+            max-width: 1150px;
+
+            margin:
+                35px auto 100px;
+        }
+
+        .section-title {
+            text-align: center;
+
+            margin-bottom: 25px;
+        }
+
+        .section-title h2 {
+            font-size: 25px;
+        }
+
+        .section-title p {
+            color: #817369;
+
+            margin-top: 8px;
+        }
+
+
+        /* =====================================================
+           MOOD CARDS
+        ===================================================== */
+
+        .moods {
+            display: grid;
+
+            grid-template-columns:
+                repeat(5, 1fr);
+
+            gap: 15px;
+        }
+
+        .mood {
+            background: #fffaf4;
+
+            border: 1px solid #eadaca;
+
+            border-radius: 18px;
+
+            padding: 20px 10px;
+
+            text-align: center;
+
+            cursor: pointer;
+
+            transition:
+                0.25s ease;
+        }
+
+        .mood:hover {
+            transform: translateY(-5px);
+
+            box-shadow:
+                0 10px 25px
+                rgba(70, 40, 20, 0.12);
+        }
+
+        .mood.active {
+            background: #9f5936;
+
+            color: white;
+
+            border-color: #9f5936;
+        }
+
+        .mood .emoji {
+            font-size: 30px;
+
+            display: block;
+
+            margin-bottom: 9px;
+        }
+
+        .mood small {
+            color: #8c7b6e;
+        }
+
+        .mood.active small {
+            color: #f4ddd0;
+        }
+
+
+        /* =====================================================
+           MOOD FINDER
+        ===================================================== */
+
+        .ai-box {
+            margin-top: 30px;
+
+            background: #fffaf4;
+
+            border: 1px solid #eadaca;
+
+            border-radius: 25px;
+
+            padding: 25px;
+
+            display: flex;
+
+            gap: 15px;
+
+            align-items: center;
+        }
+
+        .ai-icon {
+            width: 55px;
+            height: 55px;
+
+            border-radius: 16px;
+
+            background: #9f5936;
+
+            color: white;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 25px;
+
+            flex-shrink: 0;
+        }
+
+        .ai-text {
+            flex: 1;
+        }
+
+        .ai-text h3 {
+            margin-bottom: 5px;
+        }
+
+        .ai-text p {
+            color: #817369;
+
+            line-height: 1.5;
+        }
+
+        .analyze {
+            border: none;
+
+            background: #29221d;
+
+            color: white;
+
+            padding: 13px 20px;
+
+            border-radius: 12px;
+
+            cursor: pointer;
+
+            font-weight: bold;
+
+            transition: 0.25s;
+        }
+
+        .analyze:hover {
+            background: #9f5936;
+        }
+
+
+        /* =====================================================
+           MUSIC PLAYER
+        ===================================================== */
+
+        .music-card {
+            margin-top: 30px;
+
+            background: #29221d;
+
+            color: white;
+
+            border-radius: 30px;
+
+            padding: 35px;
+
+            display: grid;
+
+            grid-template-columns:
+                500px 1fr;
+
+            gap: 40px;
+
+            box-shadow:
+                0 20px 45px
+                rgba(0, 0, 0, 0.18);
+
+            min-height: 560px;
+        }
+
+        .album {
+            width: 500px;
+            height: 420px;
+
+            border-radius: 22px;
+
+            overflow: hidden;
+
+            background: #171412;
+
+            position: relative;
+        }
+
+        .album-placeholder {
+            position: absolute;
+
+            inset: 0;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            flex-direction: column;
+
+            background:
+                radial-gradient(
+                    circle at 30% 20%,
+                    #9f5936 0%,
+                    transparent 35%
+                ),
+
+                radial-gradient(
+                    circle at 80% 70%,
+                    #d39b70 0%,
+                    transparent 30%
+                ),
+
+                #171412;
+        }
+
+        .album-placeholder::before {
+            content: "✦";
+
+            font-size: 80px;
+
+            color: #d39b70;
+
+            opacity: 0.35;
+        }
+
+        .album-placeholder-text {
+            position: absolute;
+
+            bottom: 30px;
+
+            left: 25px;
+            right: 25px;
+        }
+
+        .album-placeholder-text b {
+            display: block;
+
+            font-size: 18px;
+        }
+
+        .album-placeholder-text span {
+            display: block;
+
+            margin-top: 6px;
+
+            font-size: 13px;
+
+            color: #c8beb8;
+        }
+
+        .song-info {
+            display: flex;
+
+            flex-direction: column;
+
+            justify-content: center;
+        }
+
+        .now {
+            color: #c99b7d;
+
+            font-size: 12px;
+
+            text-transform: uppercase;
+
+            letter-spacing: 2px;
+
+            margin-bottom: 10px;
+        }
+
+        .song-info h2 {
+            font-size: 34px;
+
+            line-height: 1.15;
+
+            margin-bottom: 8px;
+        }
+
+        .song-info p {
+            color: #b7aaa1;
+        }
+
+        .music-status {
+            margin-top: 25px;
+
+            padding: 14px 16px;
+
+            background: #3a332f;
+
+            border-radius: 12px;
+
+            color: #cfc4bd;
+
+            font-size: 13px;
+
+            line-height: 1.5;
+        }
+
+        .music-status span {
+            color: #d39b70;
+
+            font-weight: bold;
+        }
+
+        .controls {
+            display: flex;
+
+            align-items: center;
+
+            gap: 22px;
+
+            margin-top: 25px;
+        }
+
+        .control {
+            background: none;
+
+            border: none;
+
+            color: white;
+
+            cursor: pointer;
+
+            font-size: 22px;
+
+            transition: 0.2s;
+        }
+
+        .control:hover {
+            color: #d39b70;
+        }
+
+        .play {
+            width: 65px;
+            height: 65px;
+
+            border-radius: 50%;
+
+            background: #d39b70;
+
+            color: #29221d;
+
+            border: none;
+
+            font-size: 22px;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+        .play:hover {
+            transform: scale(1.06);
+        }
+
+
+        /* =====================================================
+           PLAYLIST
+        ===================================================== */
+
+        .playlist {
+            margin-top: 40px;
+        }
+
+        .track {
+            background: #fffaf4;
+
+            border: 1px solid #eadaca;
+
+            padding: 17px 20px;
+
+            margin-bottom: 10px;
+
+            border-radius: 15px;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 15px;
+
+            cursor: pointer;
+
+            transition: 0.25s;
+        }
+
+        .track:hover {
+            background: #f0dfca;
+
+            transform: translateX(4px);
+        }
+
+        .track.playing {
+            background: #ead2b7;
+
+            border-color: #9f5936;
+        }
+
+        .track-number {
+            color: #9f5936;
+
+            font-weight: bold;
+
+            min-width: 30px;
+        }
+
+        .track-info {
+            flex: 1;
+
+            min-width: 0;
+        }
+
+        .track-info b {
+            display: block;
+
+            overflow: hidden;
+
+            white-space: nowrap;
+
+            text-overflow: ellipsis;
+        }
+
+        .track-info span {
+            color: #8b7b70;
+
+            font-size: 13px;
+        }
+
+        .track-play {
+            color: #9f5936;
+
+            font-weight: bold;
+        }
+
+        .connection-status {
+            margin-top: 18px;
+
+            text-align: center;
+
+            font-size: 12px;
+
+            color: #8b7b70;
+        }
+
+        .connection-status span {
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+
+            padding: 30px;
+
+            color: #85776c;
+
+            font-size: 13px;
+        }
+
+
+        /* =====================================================
+           TABLET
+        ===================================================== */
+
+        @media (max-width: 1000px) {
+
+            .ankita-gallery {
+                grid-template-columns:
+                    repeat(3, minmax(0, 1fr));
+
+                gap: 16px;
+            }
+
+            .ankita-photo {
+                transform: none !important;
+            }
+
+            .music-card {
+                grid-template-columns: 1fr;
+            }
+
+            .album {
+                width: 100%;
+                height: 430px;
+            }
+
+        }
+
+
+        /* =====================================================
+           SMALL TABLET
+        ===================================================== */
+
+        @media (max-width: 900px) {
+
+            .hero h1 {
+                font-size: 40px;
+            }
+
+            .moods {
+                grid-template-columns:
+                    repeat(2, 1fr);
+            }
+
+            .ai-box {
+                flex-direction: column;
+
+                align-items: flex-start;
+            }
+
+            .analyze {
+                width: 100%;
+            }
+
+        }
+
+
+        /* =====================================================
+           MOBILE
+        ===================================================== */
+
+        @media (max-width: 600px) {
+
+            nav {
+                padding: 0 5%;
+            }
+
+            .nav-right {
+                display: none;
+            }
+
+            .ankita-gallery {
+                width: 92%;
+
+                grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+
+                gap: 12px;
+            }
+
+            .ankita-photo {
+                border-radius: 15px;
+
+                transform: none !important;
+            }
+
+            .ankita-photo img {
+                width: 100%;
+
+                height: auto;
+
+                object-fit: contain;
+            }
+
+            .hero {
+                padding-top: 45px;
+            }
+
+            .hero h1 {
+                font-size: 36px;
+            }
+
+            .moods {
+                grid-template-columns:
+                    1fr 1fr;
+            }
+
+            .music-card {
+                padding: 20px;
+            }
+
+            .album {
+                height: 300px;
+            }
+
+            .song-info h2 {
+                font-size: 27px;
+            }
+
+        }
+
+
+        /* =====================================================
+           VERY SMALL MOBILE
+        ===================================================== */
+
+        @media (max-width: 400px) {
+
+            .ankita-gallery {
+                width: 94%;
+
+                grid-template-columns: 1fr;
+
+                gap: 14px;
+            }
+
+            .ankita-photo {
+                width: 100%;
+            }
+
+            .ankita-photo img {
+                width: 100%;
+
+                height: auto;
+            }
+
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .container {
+                width: 94%;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =====================================================
+         NAVBAR
+    ===================================================== -->
+
+    <nav>
+
+        <div class="logo">
+            ANKI<span>FY</span>
+        </div>
+
+        <div class="nav-right">
+            AI • MUSIC • MOOD
+        </div>
+
+    </nav>
+
+
+    <!-- =====================================================
+         ANKITA PHOTO GALLERY
+    ===================================================== -->
+
+    <section class="ankita-gallery">
+
+        <div class="ankita-photo">
+            <img
+                src="WhatsApp Image 2026-07-23 at 15.20.06.jpeg"
+                alt="Ankita"
+            >
+        </div>
+
+        <div class="ankita-photo">
+            <img
+                src="WhatsApp Image 2026-07-23 at 15.19.22.jpeg"
+                alt="Ankita"
+            >
+        </div>
+
+        <div class="ankita-photo">
+            <img
+                src="WhatsApp Image 2026-07-23 at 14.55.43.jpeg"
+                alt="Ankita"
+            >
+        </div>
+
+        <div class="ankita-photo">
+            <img
+                src="WhatsApp Image 2026-07-23 at 14.41.30.jpeg"
+                alt="Ankita"
+            >
+        </div>
+
+        <div class="ankita-photo">
+            <img
+                src="WhatsApp Image 2026-07-16 at 20.18.09.jpeg"
+                alt="Ankita"
+            >
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         HERO
+    ===================================================== -->
+
+    <section class="hero">
+
+        <div class="badge">
+            ✦ MUSIC APP FOR MY DEAR ANKITA
+        </div>
+
+        <h1>
+            Music that<br>
+            <span>understands you.</span>
+        </h1>
+
+        <p>
+            Tell ANKIFY how you're feeling.
+            Choose your mood and ANKIFY will
+            create a personalized music experience
+            for you.
+        </p>
+
+    </section>
+
+
+    <!-- =====================================================
+         MAIN CONTAINER
+    ===================================================== -->
+
+    <div class="container">
+
+
+        <!-- MOOD SELECTION -->
+
+        <div class="section-title">
+
+            <h2>
+                How are you feeling today?
+            </h2>
+
+            <p>
+                Select your mood and let ANKIFY
+                choose the vibe.
+            </p>
+
+        </div>
+
+
+        <div class="moods">
+
+            <div
+                class="mood active"
+                data-mood="Happy"
+            >
+                <span class="emoji">😊</span>
+
+                <b>Happy</b>
+                <br>
+
+                <small>
+                    Bright vibes
+                </small>
+            </div>
+
+
+            <div
+                class="mood"
+                data-mood="Calm"
+            >
+                <span class="emoji">😌</span>
+
+                <b>Calm</b>
+                <br>
+
+                <small>
+                    Peaceful
+                </small>
+            </div>
+
+
+            <div
+                class="mood"
+                data-mood="Sad"
+            >
+                <span class="emoji">😔</span>
+
+                <b>Sad</b>
+                <br>
+
+                <small>
+                    Soft feelings
+                </small>
+            </div>
+
+
+            <div
+                class="mood"
+                data-mood="Energetic"
+            >
+                <span class="emoji">⚡</span>
+
+                <b>Energetic</b>
+                <br>
+
+                <small>
+                    High energy
+                </small>
+            </div>
+
+
+            <div
+                class="mood"
+                data-mood="Romantic"
+            >
+                <span class="emoji">❤️</span>
+
+                <b>Romantic</b>
+                <br>
+
+                <small>
+                    Heart vibes
+                </small>
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             MOOD FINDER
+        ================================================= -->
+
+        <div class="ai-box">
+
+            <div class="ai-icon">
+                ✦
+            </div>
+
+            <div class="ai-text">
+
+                <h3>
+                    MOOD FINDER
+                </h3>
+
+                <p id="aiMessage">
+                    Your mood is currently set to:
+                    <b>Happy</b>
+                </p>
+
+            </div>
+
+            <button
+                class="analyze"
+                id="analyzeButton"
+            >
+                🎵 Find My Music
+            </button>
+
+        </div>
+
+
+        <!-- =================================================
+             MUSIC PLAYER
+        ================================================= -->
+
+        <div class="music-card">
+
+            <div class="album">
+
+                <div
+                    class="album-placeholder"
+                    id="albumPlaceholder"
+                >
+
+                    <div class="album-placeholder-text">
+
+                        <b id="albumMessageTitle">
+                            Choose your mood
+                        </b>
+
+                        <span id="albumMessageText">
+                            ANKIFY will prepare your
+                            mood playlist.
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="song-info">
+
+                <div class="now">
+                    SELECTED SONG
+                </div>
+
+                <h2 id="songTitle">
+                    Choose your mood
+                </h2>
+
+                <p id="artist">
+                    ANKIFY Mood Playlist
+                </p>
+
+
+                <div class="music-status">
+
+                    <span id="statusMood">
+                        HAPPY
+                    </span>
+
+                    mood selected.
+
+                    Click
+                    <b>Find My Music</b>
+                    to load your playlist.
+
+                </div>
+
+
+                <div class="controls">
+
+                    <button
+                        class="control"
+                        id="previousButton"
+                    >
+                        ⏮
+                    </button>
+
+
+                    <button
+                        class="play"
+                        id="playButton"
+                    >
+                        ▶
+                    </button>
+
+
+                    <button
+                        class="control"
+                        id="nextButton"
+                    >
+                        ⏭
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             PLAYLIST
+        ================================================= -->
+
+        <div class="playlist">
+
+            <div class="section-title">
+
+                <h2>
+                    Your Mood Playlist
+                </h2>
+
+                <p id="playlistSubtitle">
+                    Select a mood to begin.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- STATUS -->
+
+        <div class="connection-status">
+
+            ANKIFY Music Engine:
+
+            <span id="connectionStatus">
+                Ready
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         FOOTER
+    ===================================================== -->
+
+    <footer>
+
+        ANKIFY © 2026 •
+        Music that understands your mood.
+
+    </footer>
+
+
+    <script>
+
+
+        /* =====================================================
+           ANKIFY SONG DATABASE
+        ===================================================== */
+
+        const musicData = {
+
+            Happy: [
+                ["Badtameez Dil", "Yeh Jawaani Hai Deewani"],
+                ["Gallan Goodiyaan", "Dil Dhadakne Do"],
+                ["Matargashti", "Tamasha"],
+                ["Sooraj Dooba Hain", "Roy"],
+                ["Senorita", "Zindagi Na Milegi Dobara"],
+                ["London Thumakda", "Queen"],
+                ["Kar Gayi Chull", "Kapoor & Sons"],
+                ["Abhi Toh Party Shuru Hui Hai", "Khoobsurat"],
+                ["Ullu Ka Pattha", "Jagga Jasoos"],
+                ["Nashe Si Chadh Gayi", "Befikre"],
+                ["Aankh Marey", "Simmba"],
+                ["High Heels Te Nachche", "Ki & Ka"],
+                ["Cutiepie", "Ae Dil Hai Mushkil"],
+                ["Nachde Ne Saare", "Baar Baar Dekho"],
+                ["The Breakup Song", "Ae Dil Hai Mushkil"],
+                ["Sweety Tera Drama", "Bareilly Ki Barfi"],
+                ["What Jhumka?", "Rocky Aur Rani Kii Prem Kahaani"],
+                ["Jhoome Jo Pathaan", "Pathaan"],
+                ["Tauba Tauba", "Bad Newz"],
+                ["Aaj Ki Party", "Bajrangi Bhaijaan"],
+                ["Let's Nacho", "Kapoor & Sons"],
+                ["Kala Chashma", "Baar Baar Dekho"],
+                ["Tamma Tamma Again", "Badrinath Ki Dulhania"],
+                ["Bom Diggy Diggy", "Sonu Ke Titu Ki Sweety"],
+                ["Morni Banke", "Badhaai Ho"],
+                ["Makhna", "Drive"],
+                ["Dil Chori", "Sonu Ke Titu Ki Sweety"],
+                ["High Rated Gabru", "Nawabzaade"],
+                ["Proper Patola", "Namaste England"],
+                ["Dance Ka Bhoot", "Brahmastra"],
+                ["Garmi", "Street Dancer 3D"],
+                ["Muqabla", "Street Dancer 3D"],
+                ["Aila Re Aillaa", "Sooryavanshi"],
+                ["Zingaat", "Dhadak"],
+                ["Nagada Sang Dhol", "Ram-Leela"],
+                ["Dilliwali Girlfriend", "Yeh Jawaani Hai Deewani"],
+                ["Balam Pichkari", "Yeh Jawaani Hai Deewani"],
+                ["Subha Hone Na De", "Desi Boyz"],
+                ["Party On My Mind", "Race 2"],
+                ["Tune Maari Entriyaan", "Gunday"]
+            ],
+
+            Romantic: [
+                ["Tum Se Hi", "Jab We Met"],
+                ["Tum Kya Mile", "Rocky Aur Rani Kii Prem Kahaani"],
+                ["Kesariya", "Brahmastra"],
+                ["Apna Bana Le", "Bhediya"],
+                ["Tujh Mein Rab Dikhta Hai", "Rab Ne Bana Di Jodi"],
+                ["Raabta", "Agent Vinod"],
+                ["Hawayein", "Jab Harry Met Sejal"],
+                ["Agar Tum Saath Ho", "Tamasha"],
+                ["Pee Loon", "Once Upon a Time in Mumbaai"],
+                ["Tum Hi Ho", "Aashiqui 2"],
+                ["Tera Ban Jaunga", "Kabir Singh"],
+                ["Kaise Hua", "Kabir Singh"],
+                ["Ve Kamleya", "Rocky Aur Rani Kii Prem Kahaani"],
+                ["Sajni", "Laapataa Ladies"],
+                ["Heeriye", "Jasleen Royal"],
+                ["O Maahi", "Dunki"],
+                ["Satranga", "Animal"],
+                ["Chaleya", "Jawan"],
+                ["Tere Vaaste", "Zara Hatke Zara Bachke"],
+                ["Ranjha", "Shershaah"],
+                ["Maan Meri Jaan", "King"],
+                ["Jeene Laga Hoon", "Ramaiya Vastavaiya"],
+                ["Pehli Dafa", "Atif Aslam"],
+                ["Dil Diyan Gallan", "Tiger Zinda Hai"],
+                ["Hasi Ban Gaye", "Hamari Adhuri Kahani"],
+                ["Muskurane", "CityLights"],
+                ["Humraah", "Malang"],
+                ["Khairiyat", "Chhichhore"],
+                ["Shayad", "Love Aaj Kal"],
+                ["Mehrama", "Love Aaj Kal"],
+                ["Mast Magan", "2 States"],
+                ["Iktara", "Wake Up Sid"],
+                ["Ajab Si", "Om Shanti Om"],
+                ["Aao Milo Chalo", "Jab We Met"],
+                ["Nazm Nazm", "Bareilly Ki Barfi"],
+                ["Tera Hone Laga Hoon", "Ajab Prem Ki Ghazab Kahani"],
+                ["Pehla Nasha", "Jo Jeeta Wohi Sikandar"],
+                ["Pehli Nazar Mein", "Race"],
+                ["Saibo", "Shor in the City"],
+                ["Tu Hi Hai", "Dear Zindagi"]
+            ],
+
+            Energetic: [
+                ["Malhari", "Bajirao Mastani"],
+                ["Zinda", "Bhaag Milkha Bhaag"],
+                ["Sultan", "Sultan"],
+                ["Brothers Anthem", "Brothers"],
+                ["Apna Time Aayega", "Gully Boy"],
+                ["Sher Khul Gaye", "Fighter"],
+                ["Jai Jai Shivshankar", "War"],
+                ["Ghungroo", "War"],
+                ["Jhoome Jo Pathaan", "Pathaan"],
+                ["Nashe Si Chadh Gayi", "Befikre"],
+                ["Aankh Marey", "Simmba"],
+                ["Muqabla", "Street Dancer 3D"],
+                ["Garmi", "Street Dancer 3D"],
+                ["Kala Chashma", "Baar Baar Dekho"],
+                ["Kar Gayi Chull", "Kapoor & Sons"],
+                ["Tamma Tamma Again", "Badrinath Ki Dulhania"],
+                ["Bang Bang", "Bang Bang"],
+                ["Tu Meri", "Bang Bang"],
+                ["Dhoom Again", "Dhoom 2"],
+                ["Dhoom Machale", "Dhoom"],
+                ["Sadda Haq", "Rockstar"],
+                ["Ziddi Dil", "Mary Kom"],
+                ["Chak De India", "Chak De India"],
+                ["Challa", "Uri: The Surgical Strike"],
+                ["Parwah Nahi", "M.S. Dhoni"],
+                ["Besabriyaan", "M.S. Dhoni"],
+                ["Dangal", "Dangal"],
+                ["Haanikaarak Bapu", "Dangal"],
+                ["Dhaakad", "Dhaakad"],
+                ["Aarambh Hai Prachand", "Gulaal"],
+                ["Lakshya", "Lakshya"],
+                ["Aashayein", "Iqbal"],
+                ["Soorma Anthem", "Soorma"],
+                ["Sultan Title Track", "Sultan"],
+                ["Zinda Banda", "Jawan"],
+                ["Not Ramaiya Vastavaiya", "Jawan"],
+                ["Besharam Rang", "Pathaan"],
+                ["Aila Re Aillaa", "Sooryavanshi"],
+                ["Let's Nacho", "Kapoor & Sons"],
+                ["Jee Karda", "Singh Is Kinng"]
+            ],
+
+            Sad: [
+                ["Agar Tum Saath Ho", "Tamasha"],
+                ["Channa Mereya", "Ae Dil Hai Mushkil"],
+                ["Hamari Adhuri Kahani", "Hamari Adhuri Kahani"],
+                ["Tujhe Kitna Chahne Lage", "Kabir Singh"],
+                ["Bekhayali", "Kabir Singh"],
+                ["Tera Yaar Hoon Main", "Sonu Ke Titu Ki Sweety"],
+                ["Khairiyat", "Chhichhore"],
+                ["Sach Keh Raha Hai Deewana", "Rehnaa Hai Terre Dil Mein"],
+                ["Tune Jo Na Kaha", "New York"],
+                ["Tadap Tadap", "Hum Dil De Chuke Sanam"],
+                ["Jiyein Kyun", "Dum Maaro Dum"],
+                ["Bhula Dena", "Aashiqui 2"],
+                ["Hum Mar Jayenge", "Aashiqui 2"],
+                ["Milne Mujhse Aayi", "Aashiqui 2"],
+                ["Humnava", "Hamari Adhuri Kahani"],
+                ["Lo Maan Liya", "Raaz Reboot"],
+                ["Main Dhoondne Ko Zamaane Mein", "Heartless"],
+                ["Mann Bharryaa 2.0", "Shershaah"],
+                ["Ranjha", "Shershaah"],
+                ["Kaise Hua", "Kabir Singh"],
+                ["Tera Ban Jaunga", "Kabir Singh"],
+                ["Phir Bhi Tumko Chaahunga", "Half Girlfriend"],
+                ["Pal Bhar Mein", "Swades"],
+                ["Do Pal", "Veer-Zaara"],
+                ["Naina", "Dangal"],
+                ["Naina Da Kya Kasoor", "Andhadhun"],
+                ["Mera Mann", "Mann"],
+                ["Tu Jaane Na", "Ajab Prem Ki Ghazab Kahani"],
+                ["Tujhse Naraz Nahi Zindagi", "Masoom"],
+                ["Kahin Toh Hogi Woh", "Jaane Tu Ya Jaane Na"],
+                ["Aadat", "Kalyug"],
+                ["Woh Lamhe Woh Baatein", "Zeher"],
+                ["Zaroorat", "Ek Villain"],
+                ["Awari", "Ek Villain"],
+                ["Teri Galliyan", "Ek Villain"],
+                ["Kalank Title Track", "Kalank"],
+                ["Phir Le Aya Dil", "Barfi!"],
+                ["Mera Pyar Tera Pyar", "Jalebi"],
+                ["Aaj Jaane Ki Zid Na Karo", "Farida Khanum"],
+                ["Tujhe Bhula Diya", "Anjaana Anjaani"]
+            ],
+
+            Calm: [
+                ["Iktara", "Wake Up Sid"],
+                ["Kabira", "Yeh Jawaani Hai Deewani"],
+                ["Ilahi", "Yeh Jawaani Hai Deewani"],
+                ["Shaam", "Aisha"],
+                ["Aaj Jaane Ki Zid Na Karo", "Farida Khanum"],
+                ["Kun Faya Kun", "Rockstar"],
+                ["Arziyan", "Delhi-6"],
+                ["Maula Mere Maula", "Anwar"],
+                ["Tu Bin Bataye", "Rang De Basanti"],
+                ["Khaabon Ke Parinday", "Zindagi Na Milegi Dobara"],
+                ["Phir Se Ud Chala", "Rockstar"],
+                ["Safarnama", "Tamasha"],
+                ["Aao Milo Chalo", "Jab We Met"],
+                ["Patakha Guddi", "Highway"],
+                ["Nadaan Parindey", "Rockstar"],
+                ["Aahista", "Laila Majnu"],
+                ["O Rangrez", "Bhaag Milkha Bhaag"],
+                ["Monta Re", "Lootera"],
+                ["Ankahee", "Lootera"],
+                ["Sawaar Loon", "Lootera"],
+                ["Manmarziyan", "Lootera"],
+                ["Shikayatein", "Lootera"],
+                ["Tu Kisi Rail Si", "Masaan"],
+                ["Mann Kasturi Re", "Masaan"],
+                ["Kho Gaye Hum Kahan", "Baar Baar Dekho"],
+                ["Dooba Dooba", "Silk Route"],
+                ["Alag Aasmaan", "Anuv Jain"],
+                ["Gul", "Anuv Jain"],
+                ["Baarishein", "Anuv Jain"],
+                ["Husn", "Anuv Jain"],
+                ["Riha", "Anuv Jain"],
+                ["Kasoor", "Prateek Kuhad"],
+                ["cold/mess", "Prateek Kuhad"],
+                ["Tune Kaha", "Prateek Kuhad"],
+                ["Mitti Di Khushboo", "Ayushmann Khurrana"],
+                ["Pani Da Rang", "Vicky Donor"],
+                ["Mera Mann Kehne Laga", "Nautanki Saala"],
+                ["Saibo", "Shor in the City"],
+                ["Aashiyan", "Barfi!"],
+                ["Kyon", "Barfi!"]
+            ]
+
+        };
+
+
+        /* =====================================================
+           ELEMENT REFERENCES
+        ===================================================== */
+
+        const albumPlaceholder =
+            document.getElementById("albumPlaceholder");
+
+        const albumMessageTitle =
+            document.getElementById("albumMessageTitle");
+
+        const albumMessageText =
+            document.getElementById("albumMessageText");
+
+        const songTitle =
+            document.getElementById("songTitle");
+
+        const artist =
+            document.getElementById("artist");
+
+        const aiMessage =
+            document.getElementById("aiMessage");
+
+        const statusMood =
+            document.getElementById("statusMood");
+
+        const playlistSubtitle =
+            document.getElementById("playlistSubtitle");
+
+        const analyzeButton =
+            document.getElementById("analyzeButton");
+
+        const playButton =
+            document.getElementById("playButton");
+
+        const previousButton =
+            document.getElementById("previousButton");
+
+        const nextButton =
+            document.getElementById("nextButton");
+
+        const connectionStatus =
+            document.getElementById("connectionStatus");
+
+
+        /* =====================================================
+           APPLICATION STATE
+        ===================================================== */
+
+        let songs = [];
+
+        let currentSong = 0;
+
+        let currentMood = "Happy";
+
+
+        /* =====================================================
+           PREPARE SONGS
+        ===================================================== */
+
+        function prepareSongs(mood) {
+
+            return musicData[mood].map(song => {
+
+                const title = song[0];
+
+                const source = song[1];
+
+                return {
+
+                    title: title,
+
+                    artist: source,
+
+                    url:
+                        "https://www.google.com/search?q=" +
+                        encodeURIComponent(
+                            title +
+                            " " +
+                            source +
+                            " song YouTube"
+                        )
+
+                };
+
+            });
+
+        }
+
+
+        /* =====================================================
+           MOOD SELECTION
+        ===================================================== */
+
+        document
+            .querySelectorAll(".mood")
+            .forEach(moodCard => {
+
+                moodCard.addEventListener(
+                    "click",
+                    function () {
+
+                        document
+                            .querySelectorAll(".mood")
+                            .forEach(card => {
+
+                                card.classList.remove(
+                                    "active"
+                                );
+
+                            });
+
+
+                        this.classList.add(
+                            "active"
+                        );
+
+
+                        currentMood =
+                            this.dataset.mood;
+
+
+                        statusMood.innerText =
+                            currentMood.toUpperCase();
+
+
+                        aiMessage.innerHTML =
+                            "Mood selected: <b>" +
+                            escapeHTML(
+                                currentMood
+                            ) +
+                            "</b> — your playlist is ready to explore.";
+
+
+                        albumMessageTitle.innerText =
+                            currentMood +
+                            " mood";
+
+
+                        albumMessageText.innerText =
+                            musicData[currentMood].length +
+                            " songs are available.";
+
+                    }
+
+                );
+
+            });
+
+
+        /* =====================================================
+           FIND MY MUSIC
+        ===================================================== */
+
+        analyzeButton.addEventListener(
+            "click",
+            analyzeMood
+        );
+
+
+        function analyzeMood() {
+
+            songs =
+                prepareSongs(
+                    currentMood
+                );
+
+
+            currentSong = 0;
+
+
+            renderPlaylist();
+
+
+            loadSong(0);
+
+
+            aiMessage.innerHTML =
+                "Your <b>" +
+                escapeHTML(currentMood) +
+                "</b> mood playlist is ready. ✦" +
+                "<br><small>" +
+                songs.length +
+                " songs selected for your vibe.</small>";
+
+
+            playlistSubtitle.innerText =
+                "Hand-curated ANKIFY music for your " +
+                currentMood +
+                " mood.";
+
+
+            connectionStatus.innerText =
+                "200-Song Offline Library";
+
+
+            analyzeButton.innerText =
+                "✓ Playlist Ready";
+
+
+            setTimeout(
+                function () {
+
+                    analyzeButton.innerText =
+                        "🎵 Refresh Playlist";
+
+                },
+                1000
+            );
+
+        }
+
+
+        /* =====================================================
+           RENDER PLAYLIST
+        ===================================================== */
+
+        function renderPlaylist() {
+
+            const playlist =
+                document.querySelector(
+                    ".playlist"
+                );
+
+
+            playlist.innerHTML = "";
+
+
+            const heading =
+                document.createElement(
+                    "div"
+                );
+
+
+            heading.className =
+                "section-title";
+
+
+            heading.innerHTML = `
+
+                <h2>
+                    Your Mood Playlist
+                </h2>
+
+                <p>
+                    ${songs.length}
+                    songs for your
+                    ${escapeHTML(currentMood)}
+                    mood
+                </p>
+
+            `;
+
+
+            playlist.appendChild(
+                heading
+            );
+
+
+            songs.forEach(
+                (song, index) => {
+
+                    const track =
+                        document.createElement(
+                            "div"
+                        );
+
+
+                    track.className =
+                        "track";
+
+
+                    track.innerHTML = `
+
+                        <div class="track-number">
+
+                            ${String(
+                                index + 1
+                            ).padStart(2, "0")}
+
+                        </div>
+
+                        <div class="track-info">
+
+                            <b>
+                                ${escapeHTML(
+                                    song.title
+                                )}
+                            </b>
+
+                            <span>
+                                ${escapeHTML(
+                                    song.artist
+                                )}
+                            </span>
+
+                        </div>
+
+                        <div class="track-play">
+                            ↗
+                        </div>
+
+                    `;
+
+
+                    track.addEventListener(
+                        "click",
+                        function () {
+
+                            openSong(
+                                index
+                            );
+
+                        }
+                    );
+
+
+                    playlist.appendChild(
+                        track
+                    );
+
+                }
+            );
+
+        }
+
+
+        /* =====================================================
+           LOAD SONG
+        ===================================================== */
+
+        function loadSong(index) {
+
+            if (!songs[index]) {
+                return;
+            }
+
+
+            currentSong =
+                index;
+
+
+            const song =
+                songs[index];
+
+
+            songTitle.innerText =
+                song.title;
+
+
+            artist.innerText =
+                song.artist;
+
+
+            statusMood.innerText =
+                currentMood.toUpperCase();
+
+
+            albumMessageTitle.innerText =
+                song.title;
+
+
+            albumMessageText.innerText =
+                song.artist +
+                " • Click play to search";
+
+
+            albumPlaceholder.style.display =
+                "flex";
+
+
+            playButton.innerText =
+                "↗";
+
+
+            document
+                .querySelectorAll(".track")
+                .forEach(track => {
+
+                    track.classList.remove(
+                        "playing"
+                    );
+
+                });
+
+
+            const tracks =
+                document.querySelectorAll(
+                    ".track"
+                );
+
+
+            if (tracks[index]) {
+
+                tracks[index]
+                    .classList.add(
+                        "playing"
+                    );
+
+            }
+
+        }
+
+
+        /* =====================================================
+           OPEN SONG
+        ===================================================== */
+
+        function openSong(index) {
+
+            if (!songs[index]) {
+                return;
+            }
+
+
+            currentSong =
+                index;
+
+
+            loadSong(index);
+
+
+            window.open(
+                songs[index].url,
+                "_blank"
+            );
+
+        }
+
+
+        /* =====================================================
+           PLAY BUTTON
+        ===================================================== */
+
+        playButton.addEventListener(
+            "click",
+            function () {
+
+                if (!songs.length) {
+
+                    analyzeMood();
+
+                    return;
+
+                }
+
+
+                openSong(
+                    currentSong
+                );
+
+            }
+        );
+
+
+        /* =====================================================
+           NEXT SONG
+        ===================================================== */
+
+        nextButton.addEventListener(
+            "click",
+            function () {
+
+                if (!songs.length) {
+
+                    analyzeMood();
+
+                    return;
+
+                }
+
+
+                currentSong++;
+
+
+                if (
+                    currentSong >=
+                    songs.length
+                ) {
+
+                    currentSong = 0;
+
+                }
+
+
+                loadSong(
+                    currentSong
+                );
+
+            }
+        );
+
+
+        /* =====================================================
+           PREVIOUS SONG
+        ===================================================== */
+
+        previousButton.addEventListener(
+            "click",
+            function () {
+
+                if (!songs.length) {
+
+                    analyzeMood();
+
+                    return;
+
+                }
+
+
+                currentSong--;
+
+
+                if (currentSong < 0) {
+
+                    currentSong =
+                        songs.length - 1;
+
+                }
+
+
+                loadSong(
+                    currentSong
+                );
+
+            }
+        );
+
+
+        /* =====================================================
+           HTML SECURITY
+        ===================================================== */
+
+        function escapeHTML(value) {
+
+            return String(value)
+
+                .replace(
+                    /&/g,
+                    "&amp;"
+                )
+
+                .replace(
+                    /</g,
+                    "&lt;"
+                )
+
+                .replace(
+                    />/g,
+                    "&gt;"
+                )
+
+                .replace(
+                    /"/g,
+                    "&quot;"
+                )
+
+                .replace(
+                    /'/g,
+                    "&#039;"
+                );
+
+        }
+
+
+        /* =====================================================
+           INITIAL STATE
+        ===================================================== */
+
+        statusMood.innerText =
+            "HAPPY";
+
+
+        aiMessage.innerHTML =
+            "Your mood is currently set to: <b>Happy</b>";
+
+
+        connectionStatus.innerText =
+            "Ready • Offline Library";
+
+    </script>
+
+</body>
+
+</html>
